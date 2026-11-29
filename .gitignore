@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Compiled TypeScript output
+dist/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# OS-specific files (macOS)
+.DS_Store
