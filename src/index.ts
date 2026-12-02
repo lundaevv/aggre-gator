@@ -1,5 +1,10 @@
+import { setUser, readConfig } from "./config.js";
+
 function main() {
-  console.log("Hello, world!");
+  const currentUser = "Vitali";
+  setUser(currentUser);
+  const configObject = readConfig();
+  console.log(JSON.stringify(configObject));
 }
 
 main();
