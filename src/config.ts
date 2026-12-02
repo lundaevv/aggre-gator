@@ -5,47 +5,51 @@ import path from "path";
 const CONFIG_FILE_NAME = ".gatorconfig.json";
 
 export type Config = {
-    dbUrl: string,
-    currentUserName?: string,
+    dbUrl: string;
+    currentUserName?: string;
 };
 
-export function setUser(currentUserName: string): void {
-    const currentConfig: Config = readConfig();
-    currentConfig.currentUserName = currentUserName;
-    writeConfig(currentConfig);
+export function setUser(userName: string): void {
+    const cfg = readConfig();
+    cfg.currentUserName = userName;
+    writeConfig(cfg);
 }
 
 export function readConfig(): Config {
-    const configFilePath = getConfigFilePath();
-    const rawConfigData = JSON.parse(fs.readFileSync(configFilePath, { encoding: 'utf-8' }));
-    const configData: Config = validateConfig(rawConfigData);
-    return configData;
+    const filePath = getConfigFilePath();
+    let raw: unknown;
+    try {
+        raw = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    } catch (err) {
+        throw new Error(`cannot read config at ${filePath}: ${(err as Error).message}`);
+    }
+    return validateConfig(raw);
 }
 
 function writeConfig(cfg: Config): void {
-    const configFilePath = getConfigFilePath();
-    const configString = JSON.stringify({
+    const data = {
         db_url: cfg.dbUrl,
-        current_user_name: cfg.currentUserName
-    });
-    fs.writeFileSync(configFilePath, configString);
+        current_user_name: cfg.currentUserName,
+    };
+    fs.writeFileSync(getConfigFilePath(), JSON.stringify(data, null, 2));
 }
 
-function validateConfig(rawConfig: any): Config {
-    if (!(rawConfig !== null && typeof rawConfig === "object")) {
+function validateConfig(raw: unknown): Config {
+    if (typeof raw !== "object" || raw === null) {
         throw new Error("config must be an object");
     }
-    if (typeof rawConfig.db_url !== "string") {
+    const obj = raw as Record<string, unknown>;
+
+    if (typeof obj.db_url !== "string") {
         throw new Error("db_url is required and must be a string");
     }
-    if (typeof rawConfig.current_user_name !== "undefined" 
-        && typeof rawConfig.current_user_name !== "string") {
+    if (obj.current_user_name !== undefined && typeof obj.current_user_name !== "string") {
         throw new Error("current_user_name must be a string");
     }
     return {
-        dbUrl: rawConfig.db_url,
-        currentUserName: rawConfig.current_user_name,
-    }
+        dbUrl: obj.db_url,
+        currentUserName: obj.current_user_name,
+    };
 }
 
 function getConfigFilePath(): string {
