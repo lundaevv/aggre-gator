@@ -12,3 +12,5 @@ dist/
 
 # OS-specific files (macOS)
 .DS_Store
+
+.vscode/
