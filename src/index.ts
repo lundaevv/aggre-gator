@@ -1,10 +1,14 @@
 import { type CommandsRegistry, registerCommand, runCommand } from "./commands.js";
-import { handlerRegister, handlerLogin } from "./commands/users.js";
+import { handlerRegister, handlerLogin, handlerReset, handlerUsers } from "./commands/users.js";
 
 async function main() {
   const registry: CommandsRegistry = {};
   registerCommand(registry, "login", handlerLogin);
   registerCommand(registry, "register", handlerRegister);
+  registerCommand(registry, "reset", handlerReset);
+  registerCommand(registry, "users", handlerUsers);
+
+
 
   const [cmdName, ...args] = process.argv.slice(2);
   if (!cmdName) {

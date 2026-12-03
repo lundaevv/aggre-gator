@@ -1,9 +1,5 @@
-import { setUser } from "./config.js";
-
 export type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
 export type CommandsRegistry = Record<string, CommandHandler>;
-
-
 
 export function registerCommand(
     registry: CommandsRegistry,
