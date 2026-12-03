@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "start": "tsx ./src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lundaevv/aggre-gator.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Vitali Lund",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/lundaevv/aggre-gator/issues"
@@ -21,7 +23,12 @@
   "description": "",
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.2.0"
   }
 }
