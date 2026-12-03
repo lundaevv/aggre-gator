@@ -1,16 +1,9 @@
 import { setUser } from "./config.js";
 
-export type CommandHandler = (cmdName: string, ...args: string[]) => void;
+export type CommandHandler = (cmdName: string, ...args: string[]) => Promise<void>;
 export type CommandsRegistry = Record<string, CommandHandler>;
 
-export function handlerLogin(cmdName: string, ...args: string[]) {
-    if (args.length !== 1) {
-        throw new Error(`usage: ${cmdName} <username>`);
-    }
-    const [userName] = args;
-    setUser(userName);
-    console.log(`user "${userName}" has been set`);
-}
+
 
 export function registerCommand(
     registry: CommandsRegistry,
@@ -20,7 +13,7 @@ export function registerCommand(
     registry[cmdName] = handler;
 }
 
-export function runCommand(
+export async function runCommand(
     registry: CommandsRegistry,
     cmdName: string,
     ...args: string[]
@@ -28,5 +21,5 @@ export function runCommand(
     if (!Object.hasOwn(registry, cmdName)) {
         throw new Error(`unknown command: ${cmdName}`);
     }
-    registry[cmdName](cmdName, ...args);
+    await registry[cmdName](cmdName, ...args);
 }

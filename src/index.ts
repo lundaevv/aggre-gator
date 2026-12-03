@@ -1,8 +1,10 @@
-import { type CommandsRegistry, registerCommand, runCommand, handlerLogin } from "./commands.js";
+import { type CommandsRegistry, registerCommand, runCommand } from "./commands.js";
+import { handlerRegister, handlerLogin } from "./commands/users.js";
 
-function main() {
+async function main() {
   const registry: CommandsRegistry = {};
   registerCommand(registry, "login", handlerLogin);
+  registerCommand(registry, "register", handlerRegister);
 
   const [cmdName, ...args] = process.argv.slice(2);
   if (!cmdName) {
@@ -11,7 +13,8 @@ function main() {
   }
 
   try {
-    runCommand(registry, cmdName, ...args);
+    await runCommand(registry, cmdName, ...args);
+    process.exit(0);
   } catch (err) {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);
