@@ -1,4 +1,4 @@
-import { type CommandsRegistry, registerCommand, runCommand } from "./commands.js";
+import { type CommandsRegistry, registerCommand, runCommand } from "./commands/registry.js";
 import { handlerRegister, handlerLogin, handlerReset, handlerUsers } from "./commands/users.js";
 
 async function main() {

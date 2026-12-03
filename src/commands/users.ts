@@ -1,4 +1,4 @@
-import { setUser } from "../config.js";
+import { setUser, readConfig } from "../config.js";
 import { createUser, deleteAllUsers, getUser, getUsers } from "../lib/db/queries/users.js";
 
 export async function handlerLogin(cmdName: string, ...args: string[]) {
@@ -26,8 +26,17 @@ export async function handlerRegister(cmdName: string, ...args: string[]) {
 
 export async function handlerReset(cmdName: string) {
     await deleteAllUsers();
+    console.log("users registry is reset");
 }
 
 export async function handlerUsers(cmdName: string) {
-    await getUsers();
+    const usersDb = await getUsers();
+    const currentUser = readConfig().currentUserName;
+    for (const user of usersDb) {
+        if (user.name === currentUser) {
+            console.log(`* ${user.name} (current)`);
+            continue;
+        }
+        console.log(`* ${user.name}`);
+    }
 }
