@@ -1,20 +1,10 @@
-import { XMLParser } from "fast-xml-parser";
+import { readConfig } from "../config.js";
+import { getUser } from "../lib/db/queries/users.js";
+import { createFeed } from "../lib/db/queries/feeds.js";
+import { Feed, User } from "../lib/db/schema.js";
+import { fetchFeed } from "../lib/rss.js";
 
-type RSSFeed = {
-    channel: {
-        title: string;
-        link: string;
-        description: string;
-        item: RSSItem[];
-    };
-};
 
-type RSSItem = {
-    title: string;
-    link: string;
-    description: string;
-    pubDate: string;
-};
 
 export async function handlerAgg(cmdName: string) {
     const url = "https://www.wagslane.dev/index.xml";
@@ -22,70 +12,25 @@ export async function handlerAgg(cmdName: string) {
     console.log(JSON.stringify(feed));
 }
 
-
-export async function fetchFeed(feedURL: string): Promise<RSSFeed> {
-    const response = await fetch(feedURL, {
-        headers: {
-            "User-Agent": "gator",
-        },
-    });
-    const body = await response.text();
-    const parser = new XMLParser({
-        processEntities: false,
-    });
-    const parsed = parser.parse(body);
-
-    if (!parsed.rss?.channel) {
-        throw new Error("failed to parse RSSFeed: missing channel element");
+export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+    if (args.length !== 2) {
+        throw new Error(`usage: ${cmdName} <name> <url>`);
     }
-    const channel = parsed.rss.channel;
-    if (
-        typeof channel.title !== "string" ||
-        typeof channel.link !== "string" ||
-        typeof channel.description !== "string"
-    ) {
-        throw new Error("failed to parse RSSFeed: missing or wrong metadata in channel");
+    const [name, url] = args;
+    const currentUserName = readConfig().currentUserName;
+    if (!currentUserName) {
+        throw new Error("No current user. Run login first.");
     }
-
-    const title = channel.title;
-    const link = channel.link;
-    const description = channel.description;
-
-    let items: any[];
-
-    if (channel.item) {
-        items = Array.isArray(channel.item) ? channel.item : [channel.item];
-    } else {
-        items = [];
+    const user = await getUser(currentUserName);
+    const userId = user?.id;
+    if (!userId) {
+        throw new Error(`User "${currentUserName}" not found. Run login or register.`)
     }
+    const feed = await createFeed(name, url, userId);
+    printFeed(feed, user);
+}
 
-    const validated: RSSItem[] = [];
-    for (const item of items) {
-        if (
-            !item ||
-            typeof item.title !== "string" ||
-            typeof item.link !== "string" ||
-            typeof item.description !== "string" ||
-            typeof item.pubDate !== "string"
-        ) {
-            continue;
-        }
-        validated.push({
-            title: item.title,
-            link: item.link,
-            description: item.description,
-            pubDate: item.pubDate
-        });
-    }
-
-    const finalObj: RSSFeed = {
-        channel: {
-            title,
-            link,
-            description,
-            item: validated,
-        },
-    };
-
-    return finalObj;    
+function printFeed(feed: Feed, user: User) {
+    console.log(feed);
+    console.log(user);
 }

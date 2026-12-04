@@ -8,6 +8,20 @@
       "when": 1796315560334,
       "tag": "0000_dry_scalphunter",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796395628604,
+      "tag": "0001_next_charles_xavier",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796395836586,
+      "tag": "0002_futuristic_donald_blake",
+      "breakpoints": true
     }
   ]
 }
