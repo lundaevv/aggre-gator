@@ -5,7 +5,7 @@ import {
   handlerReset, 
   handlerUsers,
 } from "./commands/users.js";
-import { handlerAgg } from "./commands/feed.js";
+import { handlerAgg, handlerFeeds } from "./commands/feed.js";
 import { handlerAddFeed } from "./commands/feed.js";
 
 async function main() {
@@ -16,6 +16,7 @@ async function main() {
   registerCommand(registry, "users", handlerUsers);
   registerCommand(registry, "agg", handlerAgg);
   registerCommand(registry, "addfeed", handlerAddFeed);
+  registerCommand(registry, "feeds", handlerFeeds);
 
   const [cmdName, ...args] = process.argv.slice(2);
   if (!cmdName) {

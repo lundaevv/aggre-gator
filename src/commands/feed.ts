@@ -1,10 +1,8 @@
 import { readConfig } from "../config.js";
-import { getUser } from "../lib/db/queries/users.js";
-import { createFeed } from "../lib/db/queries/feeds.js";
+import { getUser, getUsers } from "../lib/db/queries/users.js";
+import { createFeed, getFeeds } from "../lib/db/queries/feeds.js";
 import { Feed, User } from "../lib/db/schema.js";
 import { fetchFeed } from "../lib/rss.js";
-
-
 
 export async function handlerAgg(cmdName: string) {
     const url = "https://www.wagslane.dev/index.xml";
@@ -28,6 +26,21 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
     }
     const feed = await createFeed(name, url, userId);
     printFeed(feed, user);
+}
+
+export async function handlerFeeds(cmdName: string) {
+    const feeds = await getFeeds();
+    const users = await getUsers();
+    for (const feed of feeds) {
+        console.log(`Feed name: ${feed.name}`);
+        console.log(`Feed URL: ${feed.url}`);
+        for (const user of users) {
+            if (user.id === feed.userId) {
+                console.log(`Created by: ${user.name}`);
+            }
+        }
+        console.log("-----------------------");
+    }
 }
 
 function printFeed(feed: Feed, user: User) {
