@@ -1,8 +1,9 @@
-import { readConfig } from "../config.js";
-import { getUser, getUsers } from "../lib/db/queries/users.js";
+import { getUsers } from "../lib/db/queries/users.js";
 import { createFeed, getFeeds } from "../lib/db/queries/feeds.js";
 import { Feed, User } from "../lib/db/schema.js";
 import { fetchFeed } from "../lib/rss.js";
+import { createFeedFollow } from "../lib/db/queries/follow.js";
+import { requireCurrentUser } from "./current-user.js";
 
 export async function handlerAgg(cmdName: string) {
     const url = "https://www.wagslane.dev/index.xml";
@@ -15,16 +16,9 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
         throw new Error(`usage: ${cmdName} <name> <url>`);
     }
     const [name, url] = args;
-    const currentUserName = readConfig().currentUserName;
-    if (!currentUserName) {
-        throw new Error("No current user. Run login first.");
-    }
-    const user = await getUser(currentUserName);
-    const userId = user?.id;
-    if (!userId) {
-        throw new Error(`User "${currentUserName}" not found. Run login or register.`)
-    }
-    const feed = await createFeed(name, url, userId);
+    const user = await requireCurrentUser();
+    const feed = await createFeed(name, url, user.id);
+    await createFeedFollow(user.id, feed.id);
     printFeed(feed, user);
 }
 
@@ -44,6 +38,5 @@ export async function handlerFeeds(cmdName: string) {
 }
 
 function printFeed(feed: Feed, user: User) {
-    console.log(feed);
-    console.log(user);
+    console.log(`Added feed "${feed.name}". "${user.name}" now follows it.`);
 }

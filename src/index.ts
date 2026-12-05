@@ -7,6 +7,7 @@ import {
 } from "./commands/users.js";
 import { handlerAgg, handlerFeeds } from "./commands/feed.js";
 import { handlerAddFeed } from "./commands/feed.js";
+import { handlerFollow, handlerFollowing } from "./commands/follow.js";
 
 async function main() {
   const registry: CommandsRegistry = {};
@@ -17,6 +18,8 @@ async function main() {
   registerCommand(registry, "agg", handlerAgg);
   registerCommand(registry, "addfeed", handlerAddFeed);
   registerCommand(registry, "feeds", handlerFeeds);
+  registerCommand(registry, "follow", handlerFollow);
+  registerCommand(registry, "following", handlerFollowing);
 
   const [cmdName, ...args] = process.argv.slice(2);
   if (!cmdName) {
