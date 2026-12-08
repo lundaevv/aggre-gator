@@ -1,14 +1,7 @@
 import { getUsers } from "../lib/db/queries/users.js";
 import { createFeed, getFeeds } from "../lib/db/queries/feeds.js";
 import { Feed, User } from "../lib/db/schema.js";
-import { fetchFeed } from "../lib/rss.js";
 import { createFeedFollow } from "../lib/db/queries/follow.js";
-
-export async function handlerAgg(cmdName: string) {
-    const url = "https://www.wagslane.dev/index.xml";
-    const feed = await fetchFeed(url);
-    console.log(JSON.stringify(feed));
-}
 
 export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 2) {

@@ -5,7 +5,8 @@ import {
   handlerReset, 
   handlerUsers,
 } from "./commands/users.js";
-import { handlerAgg, handlerFeeds } from "./commands/feed.js";
+import { handlerAgg } from "./commands/aggregate.js";
+import { handlerFeeds } from "./commands/feed.js";
 import { handlerAddFeed } from "./commands/feed.js";
 import { handlerFollow, handlerFollowing } from "./commands/follow.js";
 import { middlewareLoggedIn } from "./middleware/logged-in.js";
