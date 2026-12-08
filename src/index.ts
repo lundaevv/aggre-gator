@@ -8,6 +8,7 @@ import {
 import { handlerAgg, handlerFeeds } from "./commands/feed.js";
 import { handlerAddFeed } from "./commands/feed.js";
 import { handlerFollow, handlerFollowing } from "./commands/follow.js";
+import { middlewareLoggedIn } from "./middleware/logged-in.js";
 
 async function main() {
   const registry: CommandsRegistry = {};
@@ -16,10 +17,10 @@ async function main() {
   registerCommand(registry, "reset", handlerReset);
   registerCommand(registry, "users", handlerUsers);
   registerCommand(registry, "agg", handlerAgg);
-  registerCommand(registry, "addfeed", handlerAddFeed);
+  registerCommand(registry, "addfeed", middlewareLoggedIn(handlerAddFeed));
   registerCommand(registry, "feeds", handlerFeeds);
-  registerCommand(registry, "follow", handlerFollow);
-  registerCommand(registry, "following", handlerFollowing);
+  registerCommand(registry, "follow", middlewareLoggedIn(handlerFollow));
+  registerCommand(registry, "following", middlewareLoggedIn(handlerFollowing));
 
   const [cmdName, ...args] = process.argv.slice(2);
   if (!cmdName) {

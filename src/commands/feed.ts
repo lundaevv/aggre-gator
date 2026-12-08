@@ -3,7 +3,6 @@ import { createFeed, getFeeds } from "../lib/db/queries/feeds.js";
 import { Feed, User } from "../lib/db/schema.js";
 import { fetchFeed } from "../lib/rss.js";
 import { createFeedFollow } from "../lib/db/queries/follow.js";
-import { requireCurrentUser } from "./current-user.js";
 
 export async function handlerAgg(cmdName: string) {
     const url = "https://www.wagslane.dev/index.xml";
@@ -11,12 +10,11 @@ export async function handlerAgg(cmdName: string) {
     console.log(JSON.stringify(feed));
 }
 
-export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 2) {
         throw new Error(`usage: ${cmdName} <name> <url>`);
     }
     const [name, url] = args;
-    const user = await requireCurrentUser();
     const feed = await createFeed(name, url, user.id);
     await createFeedFollow(user.id, feed.id);
     printFeed(feed, user);
