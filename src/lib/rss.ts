@@ -13,7 +13,7 @@ export type RSSItem = {
     title: string;
     link: string;
     description: string;
-    pubDate: string;
+    pubDate?: string;
 };
 
 export async function fetchFeed(feedURL: string): Promise<RSSFeed> {
@@ -58,8 +58,7 @@ export async function fetchFeed(feedURL: string): Promise<RSSFeed> {
             !item ||
             typeof item.title !== "string" ||
             typeof item.link !== "string" ||
-            typeof item.description !== "string" ||
-            typeof item.pubDate !== "string"
+            typeof item.description !== "string"
         ) {
             continue;
         }
@@ -67,7 +66,7 @@ export async function fetchFeed(feedURL: string): Promise<RSSFeed> {
             title: item.title,
             link: item.link,
             description: item.description,
-            pubDate: item.pubDate
+            pubDate: typeof item.pubDate === "string" ? item.pubDate : undefined,
         });
     }
 

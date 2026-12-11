@@ -36,6 +36,20 @@
       "when": 1796734617117,
       "tag": "0004_parched_gertrude_yorkes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796997257905,
+      "tag": "0005_public_genesis",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796997762510,
+      "tag": "0006_green_blue_shield",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { getNextFeedToFetch, markFeedFetched } from "../lib/db/queries/feeds.js";
+import { createPost } from "../lib/db/queries/post.js";
 import { fetchFeed } from "../lib/rss.js";
 
 
@@ -32,7 +33,7 @@ export async function scrapeFeeds() {
     const fetchedFeed = await fetchFeed(nextFeedToFetch.url);
     await markFeedFetched(nextFeedToFetch.id);
     for (const item of fetchedFeed.channel.item) {
-        console.log(`${item.title}`);
+        await createPost(item, nextFeedToFetch.id);
     }
 }
 
